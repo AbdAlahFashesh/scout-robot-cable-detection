@@ -1,0 +1,31 @@
+# Nav2 local costmap: add the cable hazards as their OWN obstacle layer (issue #48).
+# Merge this into the Hiwonder/our nav2 params file. Untested until #22/#24 are done.
+#
+# Why a separate layer: the LiDAR scan clears ("raytraces") every cell it sees through.
+# The LiDAR beam passes OVER a cable, so in the same layer it would erase the cable
+# marks. Each obstacle layer keeps its own grid, so scan clearing cannot touch this one.
+# marking only, clearing False: a cable stays marked when it enters the camera's blind
+# zone (< 0.2 m), which is exactly when the robot is closest to it.
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      plugins: ["obstacle_layer", "cable_layer", "inflation_layer"]
+      cable_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        enabled: True
+        footprint_clearing_enabled: False   # never let the footprint erase a cable mark
+        observation_sources: cable_hazards
+        cable_hazards:
+          topic: /cable_detector/hazard_points
+          data_type: "PointCloud2"
+          marking: True
+          clearing: False
+          min_obstacle_height: 0.0
+          max_obstacle_height: 0.5            # set explicitly: newer Nav2 defaults this to 0.0
+          obstacle_max_range: 1.6
+          obstacle_min_range: 0.0
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        inflation_radius: 0.25                 # >= robot half width (~0.08 m) + margin
+        cost_scaling_factor: 5.0

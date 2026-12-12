@@ -1,0 +1,23 @@
+# ROS 2 parameters for ros2/cable_detector_node.py
+# Values marked MEASURE must be checked on our robot (issue #48, step 2).
+cable_detector:
+  ros__parameters:
+    depth_topic: /depth_cam/depth/image_raw          # check with: ros2 topic list
+    camera_info_topic: /depth_cam/depth/camera_info
+    output_frame: base_footprint
+    camera_x_offset: 0.10      # MEASURE: camera ahead of the robot centre (m)
+    camera_y_offset: 0.0
+    cam_height: 0.11           # MEASURE: optical centre above the floor (m)
+    cam_pitch_deg: 0.0         # MEASURE: + = tilted down
+    cam_roll_deg: 0.0
+    speed: 0.3                 # configurable (customer); safety limit 0.3 m/s
+    min_range: 0.2             # HP60C blind zone
+    max_range: 1.5
+    corridor_half_width: 0.15
+    hazard_min_height: 0.003   # raise if the real carpet causes false alarms
+    noise_coeff: 0.001
+    tall_height: 0.06
+    max_height: 0.5
+    min_blob_pixels: 12
+    unknown_as_hazard: true    # no depth where floor is expected = hazard
+    process_every_n: 2
